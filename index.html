@@ -107,7 +107,7 @@ footer a{color:#fff}
   <div class="wrap">
     <h1>Shimla, Kufri &amp; Kasauli road trip</h1>
     <p>Three days by Swift for five friends from Rohini: two nights at Hillspeak in Shimla, snow (hopefully) in Kufri, and Kasauli on the way home.</p>
-    <div class="facts"><span>Fri 18 – Sun 20 Dec 2026</span><span>5 people · 1 car</span><span>~700 km round trip</span></div>
+    <div class="facts"><span>Fri 18 – Sun 20 Dec 2026</span><span>5 people · 1 car</span><span>~800 km round trip</span></div>
     <div class="live" id="live" role="status">Loading trip status…</div>
   </div>
 </header>
@@ -193,13 +193,14 @@ const prep=`<section class="panel band" id="prep" role="tabpanel" aria-labelledb
 <div class="box"><h3>Booked: Hillspeak, Shimla</h3><ul><li>2 BHK Valley View Residence, booked on Booking.com for Fri 18 – Sun 20 Dec (2 nights)</li><li>East Shimla, Sanjauli–Dhalli side, about 9 km by road from Mall Road</li><li>1 double bed + 2 bunk beds, 2 bathrooms, kitchen, balcony, parking</li><li>Carry photo ID for all five and a credit card for check-in</li><li>Before the 18th, message the host for the map pin, parking directions and a room heater</li><li>Nothing to book for Kasauli: you drive home the same evening</li></ul></div>
 <div class="box"><h3>Packing checklist <span class="small" id="packc"></span></h3><ul class="pack">${PACK.map((p,i)=>{const id="pack-"+i,on=!!store.get(id);return `<li><button class="chk" type="button" data-id="${id}" aria-pressed="${on}">${esc(p)}</button></li>`}).join("")}</ul></div>
 <div class="box"><h3>Cost per person</h3><div class="calc">
-<label for="c-km">Total distance (km)</label><input id="c-km" type="number" inputmode="numeric" value="750">
-<label for="c-mil">Car mileage (km per litre)</label><input id="c-mil" type="number" inputmode="decimal" value="17">
-<label for="c-fuel">Petrol price (₹ per litre)</label><input id="c-fuel" type="number" inputmode="decimal" value="95">
+<label for="c-km">Total distance (km)</label><input id="c-km" type="number" inputmode="numeric" value="800">
+<label for="c-mil">Car mileage (km per litre)</label><input id="c-mil" type="number" inputmode="decimal" value="12">
+<label for="c-fuel">Petrol price (₹ per litre)</label><input id="c-fuel" type="number" inputmode="decimal" value="103">
 <label for="c-toll">Tolls, HP entry tax, parking (₹)</label><input id="c-toll" type="number" inputmode="numeric" value="1800">
 <label for="c-stay">Stay, Hillspeak (₹)</label><input id="c-stay" type="number" inputmode="numeric" value="7950">
 <label for="c-food">Food per person per day (₹)</label><input id="c-food" type="number" inputmode="numeric" value="800">
 <label for="c-extra">Activities and extras for the group (₹)</label><input id="c-extra" type="number" inputmode="numeric" value="4000">
+<label for="c-misc">Miscellaneous buffer for the group (₹)</label><input id="c-misc" type="number" inputmode="numeric" value="4000">
 <label for="c-ppl">People</label><input id="c-ppl" type="number" inputmode="numeric" value="5">
 </div><div class="total"><span>Each person pays about</span><strong id="c-out">₹0</strong></div><p class="small" id="c-detail"></p><button class="btn" type="button" id="c-reset">Reset to estimates</button></div>
 </div></div></section>`;
@@ -232,10 +233,10 @@ const c=e.target.closest(".chk");if(c){const id=c.dataset.id,on=c.getAttribute("
 const cp=e.target.closest("[data-copy]");if(cp){const d=DAYS.find(x=>x.id===cp.dataset.copy),txt=dayText(d);try{await navigator.clipboard.writeText(txt);toast("Copied. Paste it in WhatsApp.")}catch(err){let ta=cp.parentElement.nextElementSibling;if(!ta||ta.tagName!=="TEXTAREA"){ta=document.createElement("textarea");ta.className="copy";ta.readOnly=true;cp.parentElement.after(ta)}ta.value=txt;ta.focus();ta.select();toast("Select all and copy")}return}
 const rs=e.target.closest("[data-reset]");if(rs){const d=DAYS.find(x=>x.id===rs.dataset.reset);d.items.forEach((_,i)=>store.set(`${d.id}-${i}`,false));document.querySelectorAll(`#${d.id} .tt .chk`).forEach(b=>{b.setAttribute("aria-pressed","false");b.textContent="Mark done";b.closest("li").classList.remove("done")});progress();live();toast("Ticks cleared")}});
 
-const CIDS=["km","mil","fuel","toll","stay","food","extra","ppl"],DEF={km:750,mil:17,fuel:95,toll:1800,stay:7950,food:800,extra:4000,ppl:5};
+const CIDS=["km","mil","fuel","toll","stay","food","extra","misc","ppl"],DEF={km:800,mil:12,fuel:103,toll:1800,stay:7950,food:800,extra:4000,misc:4000,ppl:5};
 const fmt=n=>"₹"+Math.round(n).toLocaleString("en-IN");
-const calc=()=>{const v={};for(const k of CIDS){const x=parseFloat(document.getElementById("c-"+k).value);v[k]=isFinite(x)&&x>=0?x:0;store.set("c-"+k,document.getElementById("c-"+k).value)}const ppl=Math.max(1,v.ppl),fuel=v.mil>0?v.km/v.mil*v.fuel:0,food=v.food*3*ppl,total=fuel+v.toll+v.stay+food+v.extra;document.getElementById("c-out").textContent=fmt(total/ppl);document.getElementById("c-detail").textContent=`Group total ${fmt(total)}: fuel ${fmt(fuel)}, tolls and parking ${fmt(v.toll)}, stay ${fmt(v.stay)}, food ${fmt(food)} for 3 days, extras ${fmt(v.extra)}.`};
-for(const k of CIDS){const el=document.getElementById("c-"+k),s=store.get("c-"+k);if(s!==undefined&&s!=="")el.value=s;el.addEventListener("input",calc)}
+const calc=()=>{const v={};for(const k of CIDS){const x=parseFloat(document.getElementById("c-"+k).value);v[k]=isFinite(x)&&x>=0?x:0;store.set("c3-"+k,document.getElementById("c-"+k).value)}const ppl=Math.max(1,v.ppl),fuel=v.mil>0?v.km/v.mil*v.fuel:0,food=v.food*3*ppl,total=fuel+v.toll+v.stay+food+v.extra+v.misc;document.getElementById("c-out").textContent=fmt(total/ppl);document.getElementById("c-detail").textContent=`Group total ${fmt(total)}: fuel ${fmt(fuel)}, tolls and parking ${fmt(v.toll)}, stay ${fmt(v.stay)}, food ${fmt(food)} for 3 days, extras ${fmt(v.extra)}, miscellaneous ${fmt(v.misc)}.`};
+for(const k of CIDS){const el=document.getElementById("c-"+k),s=store.get("c3-"+k);if(s!==undefined&&s!=="")el.value=s;el.addEventListener("input",calc)}
 document.getElementById("c-reset").addEventListener("click",()=>{for(const k of CIDS)document.getElementById("c-"+k).value=DEF[k];calc();toast("Back to estimates")});
 
 progress();calc();show(location.hash.slice(1));live();setInterval(live,60000);
